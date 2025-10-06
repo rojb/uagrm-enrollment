@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nest-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    networks:
+      - enrollment
+
+  postgres:
+    image: postgres:alpine3.22
+    container_name: nest-db
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: enrollment_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - enrollment
+
+  redis:
+      image: redis:8-alpine
+      container_name: redis
+      restart: unless-stopped
+      ports:
+        - "6379:6379"
+      volumes:
+        - redisdata:/data
+      networks:
+        - enrollment
+
+networks:
+  enrollment:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:

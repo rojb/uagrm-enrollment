@@ -1,0 +1,67 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: nest-app-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # Montar código fuente para hot-reload
+      - ./src:/usr/src/app/src
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - enrollment
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:alpine3.22
+    container_name: nest-db
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: enrollment_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - enrollment
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d enrollment_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - enrollment
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+networks:
+  enrollment:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
