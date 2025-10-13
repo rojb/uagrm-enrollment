@@ -2,21 +2,14 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { QueueManagementModule } from './queue/queue-management.module';
 
 @Module({
-  imports: [ConfigModule.forRoot(),
-  TypeOrmModule.forRootAsync({
-    useFactory: () => ({
-      type: 'postgres',
-      host: process.env.DATABASE_HOST,
-      port: parseInt(process.env.DATABASE_PORT!),
-      username: process.env.DATABASE_USER,
-      password: process.env.DATABASE_PASSWORD,
-      database: process.env.DATABASE_NAME,
-      autoLoadEntities: true
-    })
-  })
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    QueueManagementModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [AppService],
